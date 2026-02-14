@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>致亲爱的你 ❤️</title>
+    <style>
+        /* --- 1. 字体设置 (引入中文手写风格字体) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+
+        body {
+            /* 背景：粉色波点，营造动漫氛围 */
+            background-color: #ffe6e9;
+            background-image: radial-gradient(#ffccd5 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Nunito', 'Microsoft YaHei', sans-serif;
+        }
+
+        /* --- 2. 信封容器 --- */
+        .wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.5s;
+            /* 禁止选中文字，防止点击时误触 */
+            user-select: none; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        /* --- 3. 信封结构 --- */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #ff5e78;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        /* 上盖 (初始关闭) */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ff7a8f;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 20;
+        }
+
+        /* 信封口袋 */
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid #ff4765;
+            border-right: 150px solid #ff4765; 
+            border-bottom: 100px solid transparent;
+            transform: rotate(180deg);
+            z-index: 15;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        /* 封口爱心 */
+        .heart-seal {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            z-index: 25;
+            transition: opacity 0.4s;
+            animation: beat 1.5s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.2); }
+        }
+
+        /* --- 4. 信纸与画作 (核心内容) --- */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 270px;
+            height: auto;
+            max-height: 180px; /* 初始折叠在信封里 */
+            background: #fffdf7; /* 微微泛黄的信纸色 */
+            border-radius: 5px;
+            padding: 15px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 5;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 画作容器 (固定比例 2360:1640) */
+        .drawing-container {
+            width: 100%;
+            aspect-ratio: 2360 / 1640; 
+            background-color: #eee;
+            /* 这里替换你的图片链接 */
+            background-image: url('drawing.png'); 
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            border: 2px solid #fff; /* 给画加个小白边 */
+        }
+
+        /* 中文信件样式 */
+        .letter-text {
+            /* 优先使用手写风格字体，如果加载失败则使用楷体 */
+            font-family: 'Zhi Mang Xing', 'KaiTi', 'STKaiti', cursive; 
+            color: #d6334d;
+            font-size: 18px; /* 字体稍微调大一点适合手机阅读 */
+            text-align: justify; /* 两端对齐更像正式信件 */
+            line-height: 1.6; /* 增加中文行间距 */
+            width: 100%;
+        }
+        
+        .letter-text h3 {
+            margin: 0 0 10px 0;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        .letter-text .signature {
+            text-align: right;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* --- 5. 打开状态动画 --- */
+        .wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wrapper.open .heart-seal {
+            opacity: 0;
+        }
+
+        .wrapper.open .letter {
+            top: -380px; /* 向上弹出的距离 */
+            height: auto;
+            max-height: 600px; /* 允许展开的高度 */
+            z-index: 30;
+            transform: scale(1.1);
+        }
+
+        /* 针对手机屏幕的适配 */
+        @media (max-width: 450px) {
+            .wrapper.open .letter {
+                top: -300px; /* 手机上不要弹太高，防止超出屏幕 */
+                width: 90vw; /* 宽度占屏幕90% */
+                left: -15vw; /* 居中校正 */
+                transform: scale(1);
+            }
+        }
+
+        /* --- 6. 粒子特效 (爱心爆炸) --- */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 1s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes pop {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* 底部提示文字 */
+        .tap-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #ff5e78;
+            font-weight: bold;
+            font-size: 16px;
+            opacity: 1;
+            transition: opacity 0.5s;
+            letter-spacing: 2px;
+        }
+        .wrapper.open .tap-hint { opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper" id="envelope">
+        <div class="envelope">
+            <div class="flap"></div>
+            <div class="pocket"></div>
+            <div class="heart-seal">❤️</div>
+        </div>
+        
+        <div class="letter">
+            <div class="drawing-container" style="background-image: url('drawing.png');"></div>
+            
+            <div class="letter-text">
+                <h3>亲爱的方园宝贝，也是我的汤圆宝：</h3>
+                
+                情人节快乐！❤️<br>
+                遇到你的每一天，都是四季如春的初见~<br><br>
+                谢谢可爱宝的邂逅和一起走过的每一天，希望命运的轮转持续有你相伴。<br><br>
+                
+                <span class="signature">
+                    永远爱你的，<br>
+                    [帅气宝-景皓]
+                </span>
+            </div>
+        </div>
+        <div class="tap-hint">✨ 点击拆信 ✨</div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        let isOpen = false;
+
+        envelope.addEventListener('click', () => {
+            if (!isOpen) {
+                envelope.classList.add('open');
+                isOpen = true;
+                createParticles();
+            } else {
+                envelope.classList.remove('open');
+                isOpen = false;
+            }
+        });
+
+        function createParticles() {
+            const symbols = ['❤️', '💖', '✨', '⭐', '🌸', '💕'];
+            const container = document.body;
+            
+            // 粒子数量
+            for (let i = 0; i < 35; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                // 定位在屏幕中心 (信封中心)
+                const rect = envelope.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                p.style.left = centerX + 'px';
+                p.style.top = centerY + 'px';
+                p.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                
+                // 随机爆炸方向
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 200 + 120; // 爆炸力度
+                
+                p.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                
+                container.appendChild(p);
+                
+                // 动画结束后移除元素
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>
